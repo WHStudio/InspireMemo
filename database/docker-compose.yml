@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql8-memo
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: your-password   # root 密码
+      MYSQL_DATABASE: memo                 # 初始化时创建的数据库
+      MYSQL_USER: memouser                 # 创建新用户
+      MYSQL_PASSWORD: your-password        # 新用户的密码
+    ports:
+      - "127.0.0.1:3306:3306"              # 映射到宿主机的本地 3306 端口
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql_data:/var/lib/mysql          # 数据持久化存储
+
+volumes:
+  mysql_data:

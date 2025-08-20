@@ -1,0 +1,27 @@
+# https://goframe.org/docs/web/server-config-file-template
+server:
+  address:     "127.0.0.1:8000"
+  openapiPath: "/api.json"                    # 仅限开发阶段启用
+  swaggerPath: "/swagger"                     # 仅限开发阶段启用
+
+# https://goframe.org/docs/core/glog-config
+logger:
+  level : "all"                               # 生产环境请改为"PROD"
+  stdout: true
+
+# https://goframe.org/docs/core/gdb-config-file
+database:
+  default:
+    debug: true                               # 仅限开发阶段启用
+    link: "mysql:root:123456@tcp(127.0.0.1:3306)/memo"
+
+# JWT配置, 务必更改以保证安全
+jwt:
+  secret: "your-strong-secret"                # 必须改为高强度密钥
+  expire: 86400                               # 24小时，单位：秒
+
+# AI 配置，BaseURL、API Key和模型名称
+ai:
+  baseurl: "https://api.openai.com/v1"        # OpenAI兼容格式均可，例如：DeepSeek、火山引擎、阿里云、OpenRouter
+  apikey: "sk-xxxxxxxxx"                      # 注意保密，不得上传到代码库
+  modelname: "gpt-5"

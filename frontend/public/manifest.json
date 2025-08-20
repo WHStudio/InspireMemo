@@ -1,0 +1,25 @@
+{
+  "name": "InspireMemo",
+  "short_name": "InspireMemo",
+  "description": "灵笺，AI赋能的云笔记",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3B82F6",
+  "orientation": "portrait-primary",
+  "categories": ["productivity", "education"],
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg", 
+      "sizes": "16x16",
+      "type": "image/svg+xml"
+    }
+  ]
+}
