@@ -10,14 +10,19 @@ import (
 )
 
 func (n *Notes) Delnote(ctx context.Context, noteuuid string) error {
-	userID := g.RequestFromCtx(ctx).GetCtxVar("user_id")
-	if userID == nil {
+	userUUID := g.RequestFromCtx(ctx).GetCtxVar("user_uuid")
+	if userUUID == nil {
+		return errors.New("登录失效，请重新登录")
+	}
+
+	userID, err := g.Model("users").Fields("id").Where("uuid", userUUID).Value()
+	if err != nil {
 		return errors.New("登录失效，请重新登录")
 	}
 
 	// 先检查笔记是否存在且用户有权访问
 	var count int
-	count, err := dao.Notes.Ctx(ctx).Where(do.Notes{
+	count, err = dao.Notes.Ctx(ctx).Where(do.Notes{
 		UserId: userID,
 		Uuid:   noteuuid,
 	}).Count()

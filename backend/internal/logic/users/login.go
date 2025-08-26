@@ -52,12 +52,12 @@ func (u *Users) generateJWTToken(ctx context.Context, user *entity.Users) (strin
 
 	// 创建token的claims
 	claims := jwt.MapClaims{
-		"user_id":  user.Id,
-		"username": user.Username,
-		"iss":      consts.JwtIssuer,
-		"aud":      consts.JwtAudience,
-		"exp":      time.Now().Add(time.Duration(jwtExpire) * time.Second).Unix(),
-		"iat":      time.Now().Unix(),
+		"user_uuid": user.Uuid,
+		"user_name": user.Username,
+		"iss":       consts.JwtIssuer,
+		"aud":       consts.JwtAudience,
+		"exp":       time.Now().Add(time.Duration(jwtExpire) * time.Second).Unix(),
+		"iat":       time.Now().Unix(),
 	}
 
 	// 创建token

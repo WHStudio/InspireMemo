@@ -257,7 +257,6 @@ export function Sidebar() {
           setConfirmLogout(false)
           localStorage.removeItem('im_token')
           nav('/auth/login')
-          toast('已退出登录')
         }}
       />
       {/* 新建笔记确认（存在未保存更改时） */}

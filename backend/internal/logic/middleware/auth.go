@@ -70,8 +70,8 @@ func Auth(r *ghttp.Request) {
 		}
 
 		// 将用户信息添加到请求上下文中
-		r.SetCtxVar("user_id", claims["user_id"])
-		r.SetCtxVar("username", claims["username"])
+		r.SetCtxVar("user_uuid", claims["user_uuid"])
+
 	} else {
 		r.Response.WriteStatus(http.StatusForbidden)
 		r.Response.WriteJson(g.Map{"error": "Token无效或已过期，请重新登录"})

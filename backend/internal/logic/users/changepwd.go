@@ -11,9 +11,13 @@ import (
 )
 
 func (u *Users) Changepwd(ctx context.Context, password string) error {
-	// 从上下文中获取user_id
-	userID := g.RequestFromCtx(ctx).GetCtxVar("user_id")
-	if userID == nil {
+	userUUID := g.RequestFromCtx(ctx).GetCtxVar("user_uuid")
+	if userUUID == nil {
+		return errors.New("登录失效，请重新登录")
+	}
+
+	userID, err := g.Model("users").Fields("id").Where("uuid", userUUID).Value()
+	if err != nil {
 		return errors.New("登录失效，请重新登录")
 	}
 

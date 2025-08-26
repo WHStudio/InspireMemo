@@ -10,8 +10,13 @@ import (
 )
 
 func (ai *Ai) AIChat(ctx context.Context, usermessage string) (aimessage string, err error) {
-	userID := g.RequestFromCtx(ctx).GetCtxVar("user_id")
-	if userID == nil {
+	userUUID := g.RequestFromCtx(ctx).GetCtxVar("user_uuid")
+	if userUUID == nil {
+		return "", errors.New("登录失效，请重新登录")
+	}
+
+	_, err = g.Model("users").Fields("id").Where("uuid", userUUID).Value()
+	if err != nil {
 		return "", errors.New("登录失效，请重新登录")
 	}
 
