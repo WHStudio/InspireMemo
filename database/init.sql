@@ -15,7 +15,7 @@ CREATE TABLE users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '内部用户ID',
     uuid CHAR(36) NOT NULL COMMENT '对外用户UUID',
     username VARCHAR(20) NOT NULL COMMENT '用户名',
-    password VARCHAR(255) NOT NULL COMMENT '加密存储密码',
+    password VARCHAR(60) NOT NULL COMMENT '加密存储密码',
     created_at DATETIME DEFAULT NULL COMMENT '创建时间',
     PRIMARY KEY (id),
     UNIQUE KEY uk_uuid (uuid),
@@ -38,8 +38,7 @@ CREATE TABLE notebooks (
     PRIMARY KEY (id),
     UNIQUE KEY uk_uuid (uuid),
     INDEX idx_uuid (uuid),
-    INDEX idx_user_id (user_id),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    INDEX idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='笔记本表';
 
 -- =============================================
@@ -59,8 +58,7 @@ CREATE TABLE notes (
     UNIQUE KEY uk_uuid (uuid),
     INDEX idx_uuid (uuid),
     INDEX idx_user_id (user_id),
-    INDEX idx_notebook_id (notebook_id),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    INDEX idx_notebook_id (notebook_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='笔记表';
 
 -- =============================================

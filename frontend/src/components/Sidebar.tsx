@@ -13,6 +13,7 @@ import { apiChangePwd, apiCreateNotebook, apiLogin } from '@/api/endpoints'
 import { toast } from '@/stores/toast'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ConfirmDialog } from './ConfirmDialog'
+import { useDebounceClick } from '@/hooks/useDebounceClick'
 
 export function Sidebar() {
   const { sidebarOpen, setSidebarOpen, search, setSearch } = useUIStore()
@@ -37,6 +38,7 @@ export function Sidebar() {
   const [confirmNewNote, setConfirmNewNote] = useState(false)
   // 修改密码前的保存确认
   const [confirmChangePwd, setConfirmChangePwd] = useState(false)
+  const debounceClick = useDebounceClick()
   
   // 移动端检测
   const [isMobile, setIsMobile] = useState(false)
@@ -50,7 +52,7 @@ export function Sidebar() {
     window.addEventListener('resize', checkMobile)
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
-  const doCreateNewNote = async () => {
+  const doCreateNewNote = debounceClick(async () => {
     await createNewNote()
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['notes'] }),
@@ -58,7 +60,7 @@ export function Sidebar() {
     ])
     nav('/')
     toast('已创建新笔记')
-  }
+  })
   // Esc 关闭
   useEffect(() => {
     if (!sidebarOpen) return
@@ -152,7 +154,7 @@ export function Sidebar() {
         title="新建笔记本"
   placeholder="输入笔记本名称..."
   maxLength={20}
-        onConfirm={async (v) => {
+        onConfirm={debounceClick(async (v) => {
           const name = v.trim()
           if (!name) { toast('名称不能为空', 'error'); return }
           if (name.length > 20) { toast('名称不应超过 20 个字符', 'error'); return }
@@ -168,7 +170,7 @@ export function Sidebar() {
             const msg = e instanceof Error ? e.message : '创建失败'
             toast(msg, 'error')
           }
-        }}
+        })}
       />
       {/* 修改密码弹窗（Dialog，避免影响侧边栏） */}
       <Dialog.Root open={pwdOpen} onOpenChange={setPwdOpen}>
@@ -203,7 +205,7 @@ export function Sidebar() {
                 <button
                   disabled={pwdLoading}
                   className="px-3 py-1.5 text-sm rounded bg-brand text-white hover:brightness-105 active:brightness-95 disabled:opacity-60"
-                  onClick={async () => {
+                  onClick={debounceClick(async () => {
                     setPwdMsg('')
                     setPwdLoading(true)
                     try {
@@ -239,7 +241,7 @@ export function Sidebar() {
                     } finally {
                       setPwdLoading(false)
                     }
-                  }}
+                  })}
                 >{pwdLoading ? '处理中…' : '提交'}</button>
               </div>
             </div>

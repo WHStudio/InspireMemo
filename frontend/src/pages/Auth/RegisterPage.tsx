@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Eye, EyeOff, CircleUserRound, KeyRound } from 'lucide-react'
 import { apiRegister } from '@/api/endpoints'
 import { Link, useNavigate } from 'react-router-dom'
+import { useDebounceClick } from '@/hooks/useDebounceClick'
 
 export function RegisterPage() {
   const [user_name, setUserName] = useState('')
@@ -12,6 +13,7 @@ export function RegisterPage() {
   const nav = useNavigate()
   const [show1, setShow1] = useState(false)
   const [show2, setShow2] = useState(false)
+  const debounceClick = useDebounceClick()
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -53,7 +55,7 @@ export function RegisterPage() {
           </p>
         </div>
         
-        <form onSubmit={onSubmit} className="p-6 rounded-lg border shadow-lg bg-white dark:bg-neutral-900 transition-all duration-200 hover:shadow-xl transform hover:scale-[1.005]">
+        <form onSubmit={debounceClick(onSubmit)} className="p-6 rounded-lg border shadow-lg bg-white dark:bg-neutral-900 transition-all duration-200 hover:shadow-xl transform hover:scale-[1.005]">
           <h1 className="text-xl font-semibold mb-4">注册</h1>
         <div className="mb-3">
           <label className="text-sm flex items-center gap-2">

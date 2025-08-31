@@ -9,6 +9,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { Save, Download, Copy, Sparkles, BookDown, FileText, FileJson } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/stores/toast'
+import { useDebounceClick } from '@/hooks/useDebounceClick'
 
 // 懒加载 Markdown 渲染器
 const DebouncedMarkdownRenderer = lazy(() => import('./DebouncedMarkdownRenderer'))
@@ -30,9 +31,10 @@ export function EditorShell() {
   const [aiStartTime, setAiStartTime] = useState<number | null>(null)
   const [aiElapsed, setAiElapsed] = useState(0)
   const [vw, setVw] = useState<number>(() => (typeof window !== 'undefined' ? window.innerWidth : 1024))
+  const debounceClick = useDebounceClick()
 
   // 执行保存操作
-  const handleSave = useCallback(async () => {
+  const handleSave = useCallback(debounceClick(async () => {
     try {
       setSaving(true)
       const t = (title ?? '').trim()
@@ -50,7 +52,7 @@ export function EditorShell() {
     } finally {
       setSaving(false)
     }
-  }, [title, save, qc])
+  }), [title, save, qc, debounceClick])
 
   useEffect(() => {
     const onResize = () => setVw(window.innerWidth)
@@ -129,7 +131,7 @@ export function EditorShell() {
     })
   }
 
-  const applyToolbar = async (
+  const applyToolbar = debounceClick(async (
     cmd:
       | 'bold'
       | 'italic'
@@ -271,17 +273,17 @@ export function EditorShell() {
         break
       }
     }
-  }
+  })
 
   const editor = (
     <div className="h-full flex flex-col">
       <div className="flex items-center">
         <MarkdownToolbar onCmd={applyToolbar} />
         <div className="ml-auto pr-2 flex items-center gap-1">
-          <button title="复制" className="p-2 rounded transition-all duration-150 hover:bg-neutral-100 hover:scale-105 active:bg-neutral-200 active:scale-95 dark:hover:bg-neutral-900" onClick={() => {
+          <button title="复制" className="p-2 rounded transition-all duration-150 hover:bg-neutral-100 hover:scale-105 active:bg-neutral-200 active:scale-95 dark:hover:bg-neutral-900" onClick={debounceClick(() => {
             copyText(`# ${title}\n\n${content}`)
             toast('已复制')
-          }}>
+          })}>
             <Copy size={16} />
           </button>
           <DropdownMenu.Root>
@@ -291,24 +293,24 @@ export function EditorShell() {
               </button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Content className="min-w-[180px] bg-white dark:bg-neutral-900 rounded border shadow-md p-1 z-[60]">
-              <DropdownMenu.Item className="px-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2" onSelect={() => {
+              <DropdownMenu.Item className="px-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2" onSelect={debounceClick(() => {
                 downloadBlob(`${title || '未命名'}.md`, `# ${title}\n\n${content}`)
                 toast('导出成功')
-              }}>
+              })}>
                 <BookDown size={16} />
                 导出为 Markdown
               </DropdownMenu.Item>
-              <DropdownMenu.Item className="px-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2" onSelect={() => {
+              <DropdownMenu.Item className="px-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2" onSelect={debounceClick(() => {
                 downloadBlob(`${title || '未命名'}.txt`, `# ${title}\n\n${content}`)
                 toast('导出成功')
-              }}>
+              })}>
                 <FileText size={16} />
                 导出为 TXT
               </DropdownMenu.Item>
-              <DropdownMenu.Item className="px-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2" onSelect={() => {
+              <DropdownMenu.Item className="px-2 py-1 rounded hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2" onSelect={debounceClick(() => {
                 downloadBlob(`${title || '未命名'}.json`, JSON.stringify({ title, content, notebook_uuid: note?.notebook_uuid, updated_at: note?.updated_at }, null, 2), 'application/json')
                 toast('导出成功')
-              }}>
+              })}>
                 <FileJson size={16} />
                 导出为 JSON
               </DropdownMenu.Item>

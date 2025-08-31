@@ -11,6 +11,7 @@ import { InputDialog } from './InputDialog'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ConfirmDialog } from './ConfirmDialog'
 import { toast } from '@/stores/toast'
+import { useDebounceClick } from '@/hooks/useDebounceClick'
 
 interface SidebarTreeProps {
   isMobile?: boolean
@@ -23,6 +24,7 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
   const loadNote = useNoteStore((s) => s.loadNote)
   const dirty = useNoteStore((s) => s.dirty)
   const [confirmSwitch, setConfirmSwitch] = useState<{ open: boolean; nextUuid?: string }>()
+  const debounceClick = useDebounceClick()
   const safeLoadNote = async (uuid: string) => {
     if (dirty) {
       setConfirmSwitch({ open: true, nextUuid: uuid })
@@ -49,7 +51,7 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
   const [dlgRenameOpen, setDlgRenameOpen] = useState<{ open: boolean, uuid?: string, name?: string }>({ open: false })
   const [noteRename, setNoteRename] = useState<{ open: boolean; uuid?: string; title?: string }>({ open: false })
 
-  const renameNotebook = async (uuid: string, oldName: string, name: string) => {
+  const renameNotebook = debounceClick(async (uuid: string, oldName: string, name: string) => {
     const n = name.trim()
     if (!n || n === oldName) return
     if (n.length > 20) { toast('名称不应超过 20 个字符', 'error'); return }
@@ -61,10 +63,10 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
       const msg = e instanceof Error ? e.message : '重命名失败'
       toast(msg, 'error')
     }
-  }
+  })
 
   const [confirmDeleteNotebook, setConfirmDeleteNotebook] = useState<{ open: boolean; uuid?: string }>({ open: false })
-  const deleteNotebook = async (uuid: string) => {
+  const deleteNotebook = debounceClick(async (uuid: string) => {
     if (!uuid) { toast('无效的笔记本 ID', 'error'); return }
     try {
       await apiDeleteNotebook(uuid)
@@ -77,10 +79,10 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
       const msg = e instanceof Error ? e.message : '删除失败'
       toast(msg, 'error')
     }
-  }
+  })
 
   const [confirmDeleteNote, setConfirmDeleteNote] = useState<{ open: boolean; uuid?: string }>({ open: false })
-  const deleteNote = async (uuid: string) => {
+  const deleteNote = debounceClick(async (uuid: string) => {
     if (!uuid) { toast('无效的笔记 ID', 'error'); return }
     try {
       await apiDeleteNote(uuid)
@@ -93,9 +95,9 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
       const msg = e instanceof Error ? e.message : '删除失败'
       toast(msg, 'error')
     }
-  }
+  })
 
-  const doRenameNote = async (uuid: string, newTitle: string) => {
+  const doRenameNote = debounceClick(async (uuid: string, newTitle: string) => {
   const title = newTitle.trim()
   if (!title) { toast('标题不能为空', 'error'); return }
   if (title.length > 50) { toast('标题不应超过 50 个字符', 'error'); return }
@@ -123,9 +125,9 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
       const msg = e instanceof Error ? e.message : '重命名失败'
       toast(msg, 'error')
     }
-  }
+  })
 
-  const moveNoteTo = async (uuid: string, notebook_uuid: string) => {
+  const moveNoteTo = debounceClick(async (uuid: string, notebook_uuid: string) => {
     // 获取当前笔记快照（优先使用 store 中的数据，否则请求详情）
     const snapshot = currentNote?.note_uuid === uuid ? currentNote : await apiGetNote(uuid)
     if (!snapshot) {
@@ -145,7 +147,7 @@ export function SidebarTree({ isMobile = false }: SidebarTreeProps) {
       await loadNote(uuid)
     }
     toast('已移动')
-  }
+  })
 
   return (
     <div className="text-sm">
